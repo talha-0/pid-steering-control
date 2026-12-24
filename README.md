@@ -70,7 +70,7 @@ The three starter cells above the solution do not need to be run. The last two c
 **Locally**
 
 ```
-git clone <this repo>
+git clone https://github.com/talha-0/pid-steering-control.git
 cd pid-steering-control
 python3 -m venv venv
 source venv/bin/activate
