@@ -1,5 +1,7 @@
 # PID steering control on a circular track
 
+Project page (videos, charts and results): https://talha-0.github.io/pid-steering-control/
+
 A simulated car has to follow a circle of radius 50. We tried four steering controllers on it (P, PI, PD and PID), let an algorithm called twiddle pick the gains for each one, and compared how far each car ended up from the track. Then we made the car 10 times faster to see what breaks.
 
 Everything is in one notebook: `pid_steering_control.ipynb`.
