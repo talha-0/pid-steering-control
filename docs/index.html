@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PID steering control on a circular track</title>
+<meta name="description" content="A group lab: P, PI, PD and PID steering for a simulated car on a circle, and what breaks when the car goes 10 times faster.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<meta property="og:title" content="PID steering control on a circular track">
+<meta property="og:description" content="A group lab: P, PI, PD and PID steering for a simulated car on a circle, and what breaks when the car goes 10 times faster.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://talha-0.github.io/pid-steering-control/">
+<meta property="og:image" content="https://talha-0.github.io/pid-steering-control/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Paths of the P, PI, PD and PID controllers on a circular track">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+<body>
+<main>
+<h1>PID steering control on a circular track</h1>
+<p>A simulated car has to follow a circle of radius 50. We tried four steering controllers on it (P, PI, PD and PID), let an algorithm called twiddle pick the gains, and compared how far each car ended up from the track. P and PI lost the track, PD followed it with a small constant offset, and PID removed the offset. Then we made the car 10 times faster to see what breaks.</p>
+<p class="credit">This was a group lab for a graduate course at Hofstra University (CSC 144V). I did it with two classmates, so it is team work, not a solo project. It is built on starter code from Udacity's "AI for Robotics" course material: the robot simulation, the basic control loop and the twiddle idea come from there. Our group added the circular track error, the start position, the speed and time step settings, tuning of only some gains, the experiments, the plots and the explanations.</p>
+<figure>
+<video controls playsinline preload="metadata" width="1080" height="1350" poster="media/pid_four_controllers_poster.png" aria-label="Video of four simulated cars steering around a circle">
+<source src="media/pid_four_controllers.mp4" type="video/mp4">
+</video>
+<figcaption>The four controllers on the same track. At the end the video zooms in about 300 times to show the PD offset.</figcaption>
+</figure>
+<h2>Results</h2>
+<p>Each run is 2000 steps at speed 1.0. The average error is the mean squared distance from the track over the last 1000 steps.</p>
+<div class="table"><table>
+<tr><th>Controller</th><th class="n">Kp</th><th class="n">Kd</th><th class="n">Ki</th><th class="n">Average error</th></tr>
+<tr><td>P</td><td class="n">4.168</td><td class="n">0</td><td class="n">0</td><td class="n">316.5</td></tr>
+<tr><td>PI</td><td class="n">3.774</td><td class="n">0</td><td class="n">0.404</td><td class="n">196.8</td></tr>
+<tr><td>PD</td><td class="n">9.357</td><td class="n">7.529</td><td class="n">0</td><td class="n">0.00165</td></tr>
+<tr><td>PID</td><td class="n">1.130</td><td class="n">12.123</td><td class="n">0.117</td><td class="n">5.6e-29</td></tr>
+</table></div>
+<figure>
+<img src="media/controllers.png" width="2080" height="637" alt="Four plots of the car path against the track for P, PI, PD and PID" loading="lazy">
+<figcaption>Paths of the four controllers. The light blue line is the track and the red line is the car.</figcaption>
+</figure>
+<ul>
+<li><b>P and PI lose the track.</b> They overshoot, the steering gets stuck at its 45 degree limit almost all the time, and the car drives in small loops.</li>
+<li><b>PD has a small constant offset.</b> The D term stops the overshoot. But a circle needs a constant steering angle, and once the car has settled only Kp times the error can produce it, so the error cannot be zero. We predicted a squared offset of 0.00165 and measured 0.00165.</li>
+<li><b>PID removes the offset.</b> The integral term builds up until it supplies the steering angle by itself. The 5.6e-29 left over is floating point rounding.</li>
+</ul>
+<h2>10 times the speed</h2>
+<p>At speed 10 with the time step left at 1.0, the car moves 10 units between steering updates. The average error is 22.6 and the car wobbles around the track. With the time step cut to 0.1 it moves 1 unit per update again, and the error is back to about zero (4.7e-29).</p>
+<figure>
+<video controls playsinline preload="metadata" width="1080" height="1080" poster="media/pid_10x_speed_time_step_poster.png" aria-label="Video of the PID car at 10 times the speed with two time steps">
+<source src="media/pid_10x_speed_time_step.mp4" type="video/mp4">
+</video>
+<figcaption>PID at speed 10. Left: time step 1.0. Right: time step 0.1.</figcaption>
+</figure>
+<figure class="small">
+<img src="media/speed10_dt1.png" width="521" height="528" alt="Path of the car at speed 10 with time step 1.0, wobbling around the circle" loading="lazy">
+<figcaption>Notebook output at time step 1.0. Blue is the track, red is the last 1000 steps of the car.</figcaption>
+</figure>
+<figure class="small">
+<img src="media/speed10_dt0.1.png" width="521" height="528" alt="Path of the car at speed 10 with time step 0.1, on the circle" loading="lazy">
+<figcaption>Notebook output at time step 0.1. The car is on the track the whole way, so the red hides the blue line.</figcaption>
+</figure>
+<h2>Why it matters</h2>
+<p>PID is the idea behind cruise control, drone stabilization and thermostats: correct using the error now (P), how fast it is changing (D) and how much of it has built up over time (I). The speed test shows the other half. The faster the system moves, the more often the controller has to update.</p>
+<h2>How to reproduce</h2>
+<p>Open the notebook in Colab or Jupyter and run three cells: the shared code, Task 1 and Task 2. They take a few seconds. The steps and the expected output are in the <a href="https://github.com/talha-0/pid-steering-control#how-to-reproduce">README</a>.</p>
+<ul>
+<li>Code: <a href="https://github.com/talha-0/pid-steering-control">github.com/talha-0/pid-steering-control</a></li>
+<li>Data: none needed, the notebook simulates the car</li>
+</ul>
+<h2>Limits</h2>
+<ul>
+<li>This is a simple simulated car, not a real vehicle. There is no noise, no steering drift, no actuator delay and no tire slip.</li>
+<li>The track is a single circle, so the steering angle the car needs never changes. The gains were tuned and tested on that same track.</li>
+<li>The error covers only the last 1000 steps, so it does not say how quickly the car settles.</li>
+<li>The gains and the P and PI errors change between machines because those runs are unstable. The outcome was the same on both setups listed in the README.</li>
+</ul>
+<footer>Talha Khan, Hofstra University. <a href="https://github.com/talha-0/pid-steering-control">Code on GitHub</a></footer>
+</main>
+</body>
+</html>
